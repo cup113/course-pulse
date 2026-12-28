@@ -83,7 +83,7 @@ src/
         └── MethodDialog.svelte   # 估分方法说明与参考出处
 ```
 
-设计迭代记录在 `design/`，最终采用的方向见 [round-a-v3.html](design/round-a-v3.html)。
+设计迭代记录在 `design/`，最终采用的方向见 [round-a-v3.html](design/round-a-v3.html)。该文件是验收前的设计记录，仍保留三段式权重说明；最终实现已按验收反馈简化为“其中 N% 已公布”，以实际界面为准。
 
 ## 数据格式
 
