@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>CoursePulse · 简洁成绩册</title>
+		<style>
+			:root {
+				--paper: #f3f0e8;
+				--surface: #fffdf8;
+				--surface-soft: #faf7f0;
+				--header-bg: #efebe2;
+				--ink: #1b2a22;
+				--muted: #737a71;
+				--line: #e8e2d7;
+				--line-strong: #d2cabd;
+				--green: #174536;
+				--coral: #df623e;
+				--amber: #9c6717;
+				--blue: #42627b;
+				--lime: #d5e884;
+				--serif:
+					'Palatino Linotype', 'Book Antiqua', Georgia, 'Noto Serif SC', 'STSong', 'SimSun', serif;
+				--sans: 'Aptos', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+				--mono: 'Cascadia Code', Consolas, monospace;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				scroll-behavior: smooth;
+			}
+			body {
+				margin: 0;
+				color: var(--ink);
+				background:
+					radial-gradient(circle at 6% -4%, rgba(213, 232, 132, 0.2), transparent 25rem),
+					var(--paper);
+				font-family: var(--sans);
+				font-size: 14px;
+				line-height: 1.55;
+				-webkit-font-smoothing: antialiased;
+			}
+			button {
+				font: inherit;
+				color: inherit;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			.shell {
+				width: min(1240px, calc(100% - 48px));
+				margin: 0 auto;
+			}
+
+			.topbar {
+				display: flex;
+				align-items: center;
+				gap: 18px;
+				min-height: 76px;
+				border-bottom: 1px solid rgba(25, 42, 34, 0.12);
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				flex: none;
+			}
+			.brand-mark {
+				width: 34px;
+				height: 34px;
+				border-radius: 11px;
+				background: var(--green);
+				display: grid;
+				place-items: center;
+				box-shadow: 0 7px 16px rgba(23, 69, 54, 0.18);
+			}
+			.brand-name {
+				font-size: 16.5px;
+				font-weight: 750;
+				letter-spacing: -0.025em;
+			}
+			.brand-name span {
+				margin-left: 6px;
+				color: var(--muted);
+				font-weight: 500;
+				font-size: 11px;
+				letter-spacing: 0.12em;
+			}
+			.top-actions {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-left: auto;
+			}
+			.top-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				min-height: 36px;
+				padding: 0 10px;
+				border: 0;
+				border-radius: 9px;
+				background: transparent;
+				color: #626b62;
+				font-size: 12.5px;
+				font-weight: 550;
+				cursor: pointer;
+				white-space: nowrap;
+			}
+			.top-link:hover {
+				background: rgba(23, 69, 54, 0.06);
+				color: var(--ink);
+			}
+			.top-link svg {
+				width: 14px;
+				height: 14px;
+				flex: none;
+			}
+			.btn-primary {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 6px;
+				min-height: 38px;
+				padding: 0 16px;
+				border: 0;
+				border-radius: 999px;
+				background: var(--green);
+				color: #fbfaf4;
+				font-size: 13px;
+				font-weight: 650;
+				box-shadow: 0 8px 20px rgba(23, 69, 54, 0.16);
+				cursor: pointer;
+				white-space: nowrap;
+			}
+			.btn-primary:hover {
+				background: #0f382b;
+			}
+
+			main {
+				padding: 28px 0 20px;
+			}
+			.sheet {
+				border: 1px solid var(--line-strong);
+				border-radius: 16px;
+				background: var(--surface);
+				overflow: hidden;
+				box-shadow: 0 18px 44px rgba(40, 48, 36, 0.055);
+			}
+			.sheet-top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 14px;
+				min-height: 46px;
+				padding: 10px 20px;
+				border-bottom: 1px solid var(--line);
+				background: var(--surface-soft);
+			}
+			.sheet-title {
+				display: flex;
+				align-items: center;
+				gap: 9px;
+				font-size: 13px;
+				font-weight: 700;
+				letter-spacing: -0.01em;
+			}
+			.sheet-title::before {
+				content: '';
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: var(--coral);
+			}
+			.sheet-meta {
+				color: var(--muted);
+				font-size: 11.5px;
+				white-space: nowrap;
+			}
+			.sheet-meta b {
+				color: #4e594f;
+				font-weight: 650;
+			}
+			.table-wrap {
+				width: 100%;
+				overflow-x: auto;
+				overscroll-behavior-x: contain;
+				scrollbar-width: thin;
+				scrollbar-color: #c9c1b3 transparent;
+			}
+			table {
+				width: 100%;
+				min-width: 1020px;
+				border-collapse: separate;
+				border-spacing: 0;
+				table-layout: fixed;
+				font-size: 13px;
+			}
+			col.c-course {
+				width: 220px;
+			}
+			col.c-forecast {
+				width: 196px;
+			}
+			col.c-weight {
+				width: 56px;
+			}
+			col.c-status {
+				width: 88px;
+			}
+			col.c-score {
+				width: 132px;
+			}
+			col.c-time {
+				width: 180px;
+			}
+			thead th {
+				height: 40px;
+				padding: 0 14px;
+				background: var(--header-bg);
+				border-bottom: 1px solid var(--line-strong);
+				text-align: left;
+				color: #6e746b;
+				font-size: 10.5px;
+				font-weight: 650;
+				letter-spacing: 0.035em;
+				white-space: nowrap;
+			}
+			thead th:first-child {
+				padding-left: 20px;
+			}
+			thead th.r {
+				text-align: right;
+			}
+			tbody th,
+			tbody td {
+				padding: 0 14px;
+				text-align: left;
+				vertical-align: middle;
+				border-bottom: 1px solid var(--line);
+			}
+			tbody td {
+				height: 51px;
+			}
+			.course-cell,
+			.forecast-cell {
+				border-bottom: 1px solid var(--line-strong) !important;
+			}
+			tbody:last-child .course-cell,
+			tbody:last-child .forecast-cell {
+				border-bottom: 0 !important;
+			}
+			tbody tr:last-child > td {
+				border-bottom-color: var(--line-strong);
+			}
+			tbody:last-child tr:last-child > td {
+				border-bottom: 0;
+			}
+
+			.course-cell {
+				padding: 16px 16px 16px 20px !important;
+				font-weight: 400;
+				background: var(--surface);
+				vertical-align: middle !important;
+			}
+			.course-link {
+				display: inline;
+				padding: 0 0 2px;
+				border: 0;
+				border-bottom: 1px dashed #b2ada1;
+				background: transparent;
+				color: var(--ink);
+				font-family: var(--sans);
+				font-size: 15.5px;
+				font-weight: 750;
+				line-height: 1.42;
+				letter-spacing: -0.025em;
+				text-align: left;
+				cursor: pointer;
+			}
+			.course-link:hover,
+			.course-link:focus-visible {
+				color: var(--green);
+				border-bottom-color: var(--green);
+				border-bottom-style: solid;
+				outline: none;
+			}
+			.course-credit {
+				margin-top: 6px;
+				color: #7b8279;
+				font-size: 11px;
+				white-space: nowrap;
+			}
+
+			.forecast-cell {
+				padding: 11px 14px !important;
+			}
+			.fc-top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+			}
+			.fc-range {
+				color: var(--ink);
+				font-family: Georgia, var(--serif);
+				font-size: 25px;
+				font-weight: 500;
+				line-height: 1.2;
+				letter-spacing: -0.035em;
+				white-space: nowrap;
+				font-variant-numeric: tabular-nums;
+			}
+			.fc-range span {
+				padding: 0 3px;
+				color: #aaa89d;
+				font-weight: 400;
+			}
+			.fc-badge {
+				flex: none;
+				padding: 1px 6px;
+				border: 1px solid #d5dfbf;
+				border-radius: 999px;
+				background: #f1f5e6;
+				color: #61763e;
+				font-size: 9px;
+				font-weight: 650;
+				line-height: 1.55;
+				cursor: help;
+			}
+			.fc-spark {
+				display: block;
+				width: 100%;
+				height: 28px;
+				margin-top: 3px;
+				overflow: visible;
+			}
+			.fc-stats {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 6px;
+				margin-top: 1px;
+				color: #8a8e84;
+				font-size: 9.5px;
+				line-height: 1.35;
+				white-space: nowrap;
+			}
+			.fc-stats b {
+				color: #4d5d4c;
+				font-family: Georgia, var(--serif);
+				font-size: 11.5px;
+				font-weight: 500;
+				letter-spacing: 0;
+			}
+			.wbar {
+				display: flex;
+				gap: 2px;
+				height: 4px;
+				margin-top: 9px;
+				overflow: hidden;
+				border-radius: 99px;
+				background: #eee9df;
+			}
+			.wbar span {
+				display: block;
+				height: 100%;
+			}
+			.w-pub {
+				background: var(--green);
+			}
+			.w-pend {
+				background: #bf8a31;
+			}
+			.w-up {
+				background: #cec8bc;
+			}
+			.wlegend {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 3px 8px;
+				margin-top: 5px;
+				color: #8a8d84;
+				font-size: 8.8px;
+				line-height: 1.45;
+				white-space: nowrap;
+			}
+			.wlegend span {
+				display: inline-flex;
+				align-items: center;
+				gap: 4px;
+			}
+			.wdot {
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				flex: none;
+			}
+			.wdot.pub {
+				background: var(--green);
+			}
+			.wdot.pend {
+				background: #bf8a31;
+			}
+			.wdot.up {
+				background: #c5beb0;
+			}
+
+			.item-cell {
+				font-weight: 650;
+				color: #2d3a32;
+				letter-spacing: -0.01em;
+			}
+			.weight-cell {
+				text-align: right !important;
+				color: #747d74;
+				font-size: 11.5px;
+				font-variant-numeric: tabular-nums;
+			}
+			.status {
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				min-height: 22px;
+				padding: 0 8px;
+				border-radius: 6px;
+				font-size: 10.5px;
+				font-weight: 650;
+				white-space: nowrap;
+			}
+			.status::before {
+				content: '';
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: currentColor;
+				flex: none;
+			}
+			.status.pub {
+				color: #22634d;
+				background: #e5f0e7;
+			}
+			.status.pend {
+				color: #8f600f;
+				background: #f7edd8;
+			}
+			.status.pend::before {
+				background: transparent;
+				box-shadow: inset 0 0 0 1.5px currentColor;
+			}
+			.status.up {
+				color: #476479;
+				background: #e9eff3;
+			}
+			.status.up::before {
+				background: transparent;
+				box-shadow: inset 0 0 0 1.5px currentColor;
+			}
+			.score-cell {
+				text-align: right !important;
+				white-space: nowrap;
+			}
+			.score {
+				font-family: Georgia, var(--serif);
+				font-size: 17px;
+				font-weight: 500;
+				color: var(--ink);
+				font-variant-numeric: tabular-nums;
+			}
+			.est-score {
+				color: var(--green);
+				font-family: Georgia, var(--serif);
+				font-size: 17px;
+				font-style: italic;
+				font-weight: 500;
+			}
+			.est-range {
+				display: block;
+				margin-top: 0;
+				color: #8c9087;
+				font-family: var(--mono);
+				font-size: 8.5px;
+				line-height: 1.3;
+			}
+			.time-cell {
+				white-space: nowrap;
+			}
+			.ddl-date {
+				display: block;
+				color: #354239;
+				font-size: 11.5px;
+				font-weight: 650;
+				font-variant-numeric: tabular-nums;
+			}
+			.ddl-date small {
+				margin: 0 2px;
+				color: #8c9087;
+				font-size: 10px;
+				font-weight: 500;
+			}
+			.ddl-sub {
+				display: block;
+				margin-top: 2px;
+				color: #858a81;
+				font-size: 10px;
+			}
+			.ddl-sub.soon {
+				color: var(--coral);
+				font-weight: 650;
+			}
+			.ddl-sub .sep {
+				margin: 0 4px;
+				color: #b3b0a5;
+			}
+			.muted-note {
+				color: #9a9b91;
+				font-size: 10.5px;
+			}
+			tbody tr:hover > .item-cell,
+			tbody tr:hover > .weight-cell,
+			tbody tr:hover > .status-cell,
+			tbody tr:hover > .score-cell,
+			tbody tr:hover > .time-cell {
+				background: #fbf8f1;
+			}
+
+			.mobile-hint {
+				display: none;
+			}
+			.method {
+				display: flex;
+				align-items: center;
+				gap: 13px;
+				margin-top: 22px;
+				padding: 17px 4px 18px;
+				border-top: 1px solid rgba(25, 42, 34, 0.12);
+				color: #667066;
+			}
+			.method-icon {
+				flex: none;
+				width: 30px;
+				height: 30px;
+				display: grid;
+				place-items: center;
+				border: 1px solid #d2cabc;
+				border-radius: 50%;
+				color: var(--green);
+				font-family: Georgia, var(--serif);
+				font-size: 20px;
+				line-height: 1;
+			}
+			.method-copy {
+				min-width: 0;
+				flex: 1;
+				font-size: 11.5px;
+				line-height: 1.7;
+			}
+			.method-copy b {
+				display: block;
+				margin-bottom: 1px;
+				color: #344239;
+				font-size: 12.5px;
+				font-weight: 700;
+			}
+			.method-link {
+				flex: none;
+				padding: 0 0 2px;
+				border: 0;
+				border-bottom: 1px solid rgba(23, 69, 54, 0.3);
+				background: transparent;
+				color: var(--green);
+				font-size: 11.5px;
+				font-weight: 650;
+				cursor: pointer;
+				white-space: nowrap;
+			}
+			.footer {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 10px;
+				padding: 0 4px 24px;
+				color: #8e9087;
+				font-size: 10.5px;
+			}
+			.footer span:last-child {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+			}
+			.footer i {
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: #6d997c;
+			}
+
+			@media (max-width: 900px) {
+				.sheet {
+					border-radius: 14px;
+				}
+				.course-cell {
+					position: sticky;
+					left: 0;
+					z-index: 2;
+					box-shadow: 5px 0 10px -8px rgba(30, 40, 30, 0.2);
+				}
+			}
+			@media (max-width: 700px) {
+				.shell {
+					width: min(100% - 24px, 600px);
+				}
+				col.c-course {
+					width: 164px;
+				}
+				col.c-forecast {
+					width: 152px;
+				}
+				.topbar {
+					min-height: 66px;
+					gap: 10px;
+				}
+				.brand-mark {
+					width: 31px;
+					height: 31px;
+					border-radius: 10px;
+				}
+				.brand-name {
+					font-size: 15px;
+				}
+				.brand-name span {
+					display: none;
+				}
+				.top-link {
+					width: 34px;
+					min-height: 34px;
+					padding: 0;
+					justify-content: center;
+				}
+				.top-link .label {
+					display: none;
+				}
+				.btn-primary {
+					min-height: 36px;
+					padding: 0 13px;
+					font-size: 12px;
+				}
+				.top-actions {
+					gap: 2px;
+				}
+				main {
+					padding-top: 18px;
+				}
+				.sheet-top {
+					padding: 10px 14px;
+					min-height: 42px;
+				}
+				.sheet-meta {
+					font-size: 10.5px;
+				}
+				.mobile-hint {
+					display: flex;
+					align-items: center;
+					gap: 6px;
+					margin: 0;
+					padding: 9px 14px;
+					border-bottom: 1px solid var(--line);
+					color: #8a8d84;
+					background: var(--surface-soft);
+					font-size: 10.5px;
+				}
+				.mobile-hint span:last-child {
+					color: #a3a499;
+				}
+				thead th {
+					padding: 0 10px;
+				}
+				thead th:first-child {
+					padding-left: 16px;
+				}
+				.course-cell {
+					padding: 14px 8px 14px 16px !important;
+				}
+				.course-link {
+					font-size: 14px;
+				}
+				.course-credit {
+					margin-top: 5px;
+					font-size: 10.5px;
+				}
+				.forecast-cell {
+					padding: 10px 9px !important;
+				}
+				.fc-range {
+					font-size: 22px;
+				}
+				.fc-badge {
+					display: none;
+				}
+				.fc-spark {
+					height: 26px;
+				}
+				.fc-stats {
+					font-size: 8.4px;
+					gap: 2px;
+				}
+				.fc-stats b {
+					font-size: 10px;
+				}
+				.wlegend {
+					gap: 2px 6px;
+					font-size: 8.2px;
+				}
+				.method {
+					flex-wrap: wrap;
+					align-items: flex-start;
+					gap: 9px 11px;
+					padding-top: 15px;
+				}
+				.method-copy {
+					flex: 1 1 calc(100% - 46px);
+				}
+				.method-link {
+					margin-left: 41px;
+				}
+				.footer {
+					font-size: 10px;
+					padding-bottom: 20px;
+				}
+			}
+			@media (max-width: 380px) {
+				col.c-course {
+					width: 156px;
+				}
+				col.c-forecast {
+					width: 144px;
+				}
+				.top-link {
+					display: none;
+				}
+				.sheet-meta {
+					font-size: 10px;
+				}
+				.fc-range {
+					font-size: 21px;
+				}
+				.fc-stats {
+					font-size: 8px;
+				}
+				.fc-stats b {
+					font-size: 9.5px;
+				}
+				.course-link {
+					font-size: 13.5px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+			<defs>
+				<linearGradient id="distBand" x1="0" y1="0" x2="1" y2="0">
+					<stop offset="0" stop-color="#ebe6dc" />
+					<stop offset="0.22" stop-color="#ebe6dc" />
+					<stop offset="0.27" stop-color="#bfd593" />
+					<stop offset="0.69" stop-color="#bfd593" />
+					<stop offset="0.74" stop-color="#ebe6dc" />
+					<stop offset="1" stop-color="#ebe6dc" />
+				</linearGradient>
+			</defs>
+		</svg>
+
+		<div class="shell">
+			<header class="topbar">
+				<a class="brand" href="#" aria-label="CoursePulse 首页">
+					<span class="brand-mark" aria-hidden="true">
+						<svg width="21" height="21" viewBox="0 0 22 22" fill="none">
+							<path
+								d="M2.5 11.5h4l2-5 3.2 9 2.2-5.5h5.6"
+								stroke="#d5e884"
+								stroke-width="1.8"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+					</span>
+					<span class="brand-name">CoursePulse<span>课脉</span></span>
+				</a>
+				<div class="top-actions">
+					<button class="top-link" aria-label="导入课表">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path
+								d="M8 2v8m0 0 3-3m-3 3L5 7M3 11.5v1.2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.2"
+								stroke="currentColor"
+								stroke-width="1.3"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						<span class="label">导入</span>
+					</button>
+					<button class="top-link" aria-label="导出课表">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path
+								d="M8 10V2m0 0 3 3M8 2 5 5M3 11.5v1.2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.2"
+								stroke="currentColor"
+								stroke-width="1.3"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+						<span class="label">导出</span>
+					</button>
+					<button class="btn-primary">
+						<svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+							<path
+								d="M7 2v10M2 7h10"
+								stroke="currentColor"
+								stroke-width="1.8"
+								stroke-linecap="round"
+							/>
+						</svg>
+						添加课程
+					</button>
+				</div>
+			</header>
+
+			<main>
+				<section class="sheet" aria-label="课程成绩册">
+					<div class="sheet-top">
+						<div class="sheet-title">课程成绩册</div>
+						<div class="sheet-meta">
+							<b>4</b> 门课程&nbsp;&nbsp;·&nbsp;&nbsp;<b>13</b> 学分&nbsp;&nbsp;·&nbsp;&nbsp;<b
+								>16</b
+							>
+							个考核分项
+						</div>
+					</div>
+					<div class="mobile-hint"><span>左右滑动查看完整表格 →</span><span>课程列固定</span></div>
+					<div class="table-wrap" tabindex="0" aria-label="课程分项表，可横向滚动">
+						<table>
+							<colgroup>
+								<col class="c-course" />
+								<col class="c-forecast" />
+								<col class="c-item" />
+								<col class="c-weight" />
+								<col class="c-status" />
+								<col class="c-score" />
+								<col class="c-time" />
+							</colgroup>
+							<thead>
+								<tr>
+									<th scope="col">课程 / 学分</th>
+									<th scope="col">预测区间</th>
+									<th scope="col">考核分项</th>
+									<th scope="col" class="r">权重</th>
+									<th scope="col">状态</th>
+									<th scope="col" class="r">分数 / 70% 预估</th>
+									<th scope="col">考核时间 / 地点 / DDL</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr>
+									<th class="course-cell" scope="rowgroup" rowspan="4">
+										<button type="button" class="course-link" title="点击编辑课程与分项">
+											概率论与数理统计
+										</button>
+										<div class="course-credit">4 学分</div>
+									</th>
+									<td class="forecast-cell" rowspan="4">
+										<div class="fc-top">
+											<span class="fc-range">84.0<span>–</span>88.5</span>
+											<span class="fc-badge" title="70% 预测区间（P15–P85）">70%</span>
+										</div>
+										<svg
+											class="fc-spark"
+											viewBox="0 0 170 30"
+											preserveAspectRatio="none"
+											aria-hidden="true"
+										>
+											<path
+												d="M0 27 C18 27 28 25 41 20 C53 15 61 6 78 5 C95 4 102 12 115 19 C127 25 143 27 170 27 L170 30 L0 30 Z"
+												fill="url(#distBand)"
+											/>
+											<path
+												d="M0 27 C18 27 28 25 41 20 C53 15 61 6 78 5 C95 4 102 12 115 19 C127 25 143 27 170 27"
+												fill="none"
+												stroke="#91a276"
+												stroke-width="1.2"
+											/>
+											<path
+												d="M91 10V28"
+												stroke="#617550"
+												stroke-width="1"
+												stroke-dasharray="2 2"
+											/>
+										</svg>
+										<div class="fc-stats">
+											<span>P1 <b>81.2</b></span
+											><span>中位 <b>86.2</b></span
+											><span>P99 <b>91.1</b></span>
+										</div>
+										<div class="wbar" aria-hidden="true">
+											<span class="w-pub" style="width: 45%"></span
+											><span class="w-pend" style="width: 0"></span
+											><span class="w-up" style="width: 55%"></span>
+										</div>
+										<div class="wlegend">
+											<span><i class="wdot pub"></i>已公布 45%</span
+											><span><i class="wdot pend"></i>未公布 0%</span
+											><span><i class="wdot up"></i>未完成 55%</span>
+										</div>
+									</td>
+									<td class="item-cell">平时作业</td>
+									<td class="weight-cell">20%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">92.0</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">期中测验</td>
+									<td class="weight-cell">25%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">84.5</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">课程论文</td>
+									<td class="weight-cell">15%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 86</span><span class="est-range">70%：78–91</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">12.30 <small>周三</small> 23:59</span
+										><span class="ddl-sub soon">2 天后<span class="sep">·</span>线上提交</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="item-cell">期末考试</td>
+									<td class="weight-cell">40%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 85</span><span class="est-range">70%：80–90</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">01.08 <small>周五</small> 09:00</span
+										><span class="ddl-sub">11 天后<span class="sep">·</span>理科楼 A302</span>
+									</td>
+								</tr>
+							</tbody>
+
+							<tbody>
+								<tr>
+									<th class="course-cell" scope="rowgroup" rowspan="4">
+										<button type="button" class="course-link" title="点击编辑课程与分项">
+											数据结构与算法
+										</button>
+										<div class="course-credit">4 学分</div>
+									</th>
+									<td class="forecast-cell" rowspan="4">
+										<div class="fc-top">
+											<span class="fc-range">79.7<span>–</span>85.3</span>
+											<span class="fc-badge" title="70% 预测区间（P15–P85）">70%</span>
+										</div>
+										<svg
+											class="fc-spark"
+											viewBox="0 0 170 30"
+											preserveAspectRatio="none"
+											aria-hidden="true"
+										>
+											<path
+												d="M0 27 C17 27 26 26 39 22 C52 18 59 9 74 7 C90 5 99 13 112 20 C125 25 142 27 170 27 L170 30 L0 30 Z"
+												fill="url(#distBand)"
+											/>
+											<path
+												d="M0 27 C17 27 26 26 39 22 C52 18 59 9 74 7 C90 5 99 13 112 20 C125 25 142 27 170 27"
+												fill="none"
+												stroke="#91a276"
+												stroke-width="1.2"
+											/>
+											<path
+												d="M85 11V28"
+												stroke="#617550"
+												stroke-width="1"
+												stroke-dasharray="2 2"
+											/>
+										</svg>
+										<div class="fc-stats">
+											<span>P1 <b>75.9</b></span
+											><span>中位 <b>82.7</b></span
+											><span>P99 <b>88.6</b></span>
+										</div>
+										<div class="wbar" aria-hidden="true">
+											<span class="w-pub" style="width: 45%"></span
+											><span class="w-pend" style="width: 30%"></span
+											><span class="w-up" style="width: 25%"></span>
+										</div>
+										<div class="wlegend">
+											<span><i class="wdot pub"></i>已公布 45%</span
+											><span><i class="wdot pend"></i>未公布 30%</span
+											><span><i class="wdot up"></i>未完成 25%</span>
+										</div>
+									</td>
+									<td class="item-cell">编程作业</td>
+									<td class="weight-cell">20%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">95.0</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">期中项目</td>
+									<td class="weight-cell">25%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">82.0</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">课程设计</td>
+									<td class="weight-cell">25%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 80</span><span class="est-range">70%：72–87</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">01.06 <small>周三</small> 23:59</span
+										><span class="ddl-sub">9 天后<span class="sep">·</span>线上提交</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="item-cell">期末考试</td>
+									<td class="weight-cell">30%</td>
+									<td class="status-cell"><span class="status pend">未公布</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 78</span><span class="est-range">70%：70–84</span>
+									</td>
+									<td class="time-cell"><span class="muted-note">成绩待公布</span></td>
+								</tr>
+							</tbody>
+
+							<tbody>
+								<tr>
+									<th class="course-cell" scope="rowgroup" rowspan="4">
+										<button type="button" class="course-link" title="点击编辑课程与分项">
+											中国近现代史纲要
+										</button>
+										<div class="course-credit">3 学分</div>
+									</th>
+									<td class="forecast-cell" rowspan="4">
+										<div class="fc-top">
+											<span class="fc-range">86.6<span>–</span>91.1</span>
+											<span class="fc-badge" title="70% 预测区间（P15–P85）">70%</span>
+										</div>
+										<svg
+											class="fc-spark"
+											viewBox="0 0 170 30"
+											preserveAspectRatio="none"
+											aria-hidden="true"
+										>
+											<path
+												d="M0 27 C17 27 27 25 41 20 C55 15 63 6 83 5 C102 4 110 12 124 19 C137 25 150 27 170 27 L170 30 L0 30 Z"
+												fill="url(#distBand)"
+											/>
+											<path
+												d="M0 27 C17 27 27 25 41 20 C55 15 63 6 83 5 C102 4 110 12 124 19 C137 25 150 27 170 27"
+												fill="none"
+												stroke="#91a276"
+												stroke-width="1.2"
+											/>
+											<path
+												d="M97 10V28"
+												stroke="#617550"
+												stroke-width="1"
+												stroke-dasharray="2 2"
+											/>
+										</svg>
+										<div class="fc-stats">
+											<span>P1 <b>83.7</b></span
+											><span>中位 <b>88.9</b></span
+											><span>P99 <b>93.6</b></span>
+										</div>
+										<div class="wbar" aria-hidden="true">
+											<span class="w-pub" style="width: 20%"></span
+											><span class="w-pend" style="width: 20%"></span
+											><span class="w-up" style="width: 60%"></span>
+										</div>
+										<div class="wlegend">
+											<span><i class="wdot pub"></i>已公布 20%</span
+											><span><i class="wdot pend"></i>未公布 20%</span
+											><span><i class="wdot up"></i>未完成 60%</span>
+										</div>
+									</td>
+									<td class="item-cell">读书报告</td>
+									<td class="weight-cell">20%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">90.0</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">小组展示</td>
+									<td class="weight-cell">20%</td>
+									<td class="status-cell"><span class="status pend">未公布</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 89</span><span class="est-range">70%：85–92</span>
+									</td>
+									<td class="time-cell"><span class="muted-note">成绩待公布</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">期末论文</td>
+									<td class="weight-cell">30%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 88</span><span class="est-range">70%：82–93</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">01.08 <small>周五</small> 23:59</span
+										><span class="ddl-sub">11 天后<span class="sep">·</span>学习通</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="item-cell">期末考试</td>
+									<td class="weight-cell">30%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 90</span><span class="est-range">70%：85–94</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">01.12 <small>周二</small> 14:00</span
+										><span class="ddl-sub">15 天后<span class="sep">·</span>文科楼 205</span>
+									</td>
+								</tr>
+							</tbody>
+
+							<tbody>
+								<tr>
+									<th class="course-cell" scope="rowgroup" rowspan="4">
+										<button type="button" class="course-link" title="点击编辑课程与分项">
+											大学英语（四）
+										</button>
+										<div class="course-credit">2 学分</div>
+									</th>
+									<td class="forecast-cell" rowspan="4">
+										<div class="fc-top">
+											<span class="fc-range">87.3<span>–</span>91.2</span>
+											<span class="fc-badge" title="70% 预测区间（P15–P85）">70%</span>
+										</div>
+										<svg
+											class="fc-spark"
+											viewBox="0 0 170 30"
+											preserveAspectRatio="none"
+											aria-hidden="true"
+										>
+											<path
+												d="M0 27 C18 27 29 25 43 20 C57 15 66 6 86 5 C105 4 113 12 127 19 C140 25 152 27 170 27 L170 30 L0 30 Z"
+												fill="url(#distBand)"
+											/>
+											<path
+												d="M0 27 C18 27 29 25 43 20 C57 15 66 6 86 5 C105 4 113 12 127 19 C140 25 152 27 170 27"
+												fill="none"
+												stroke="#91a276"
+												stroke-width="1.2"
+											/>
+											<path
+												d="M100 10V28"
+												stroke="#617550"
+												stroke-width="1"
+												stroke-dasharray="2 2"
+											/>
+										</svg>
+										<div class="fc-stats">
+											<span>P1 <b>84.9</b></span
+											><span>中位 <b>89.3</b></span
+											><span>P99 <b>93.5</b></span>
+										</div>
+										<div class="wbar" aria-hidden="true">
+											<span class="w-pub" style="width: 35%"></span
+											><span class="w-pend" style="width: 0%"></span
+											><span class="w-up" style="width: 65%"></span>
+										</div>
+										<div class="wlegend">
+											<span><i class="wdot pub"></i>已公布 35%</span
+											><span><i class="wdot pend"></i>未公布 0%</span
+											><span><i class="wdot up"></i>未完成 65%</span>
+										</div>
+									</td>
+									<td class="item-cell">口语展示</td>
+									<td class="weight-cell">15%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">88.0</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">平时测验</td>
+									<td class="weight-cell">20%</td>
+									<td class="status-cell"><span class="status pub">已公布</span></td>
+									<td class="score-cell"><span class="score">91.0</span></td>
+									<td class="time-cell"><span class="muted-note">—</span></td>
+								</tr>
+								<tr>
+									<td class="item-cell">期末写作</td>
+									<td class="weight-cell">25%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 88</span><span class="est-range">70%：83–92</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">01.04 <small>周一</small> 17:00</span
+										><span class="ddl-sub">7 天后<span class="sep">·</span>批改网</span>
+									</td>
+								</tr>
+								<tr>
+									<td class="item-cell">期末考试</td>
+									<td class="weight-cell">40%</td>
+									<td class="status-cell"><span class="status up">未完成</span></td>
+									<td class="score-cell">
+										<span class="est-score">≈ 90</span><span class="est-range">70%：86–94</span>
+									</td>
+									<td class="time-cell">
+										<span class="ddl-date">01.12 <small>周二</small> 09:00</span
+										><span class="ddl-sub">15 天后<span class="sep">·</span>外语楼 108</span>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="method" aria-label="估算方法说明">
+					<span class="method-icon" aria-hidden="true">≈</span>
+					<div class="method-copy">
+						<b>估分怎么来的</b>
+						未公布 / 未完成的分项按 P15、P50、P85 三点估计，每门课做 20,000 次模拟：主区间为
+						70%（P15–P85），P1 / 中位 / P99 为尾部参考。估分是参考，不是承诺。
+					</div>
+					<button class="method-link">查看估算方法 ↗</button>
+				</section>
+			</main>
+
+			<footer class="footer">
+				<span><b>CoursePulse</b> · 把每一分算清楚。</span>
+				<span><i></i>数据只保存在这台设备</span>
+			</footer>
+		</div>
+	</body>
+</html>

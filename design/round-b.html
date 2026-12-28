@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>CoursePulse 方案 B · 深色成绩台</title>
+		<style>
+			:root {
+				--bg: #080c13;
+				--rail: #0c121c;
+				--panel: #101823;
+				--panel-2: #131d2a;
+				--line: #223044;
+				--line-soft: #1a2635;
+				--text: #ecf2f3;
+				--muted: #8b99ad;
+				--faint: #5f6f85;
+				--lime: #c8f169;
+				--cyan: #67e5d0;
+				--amber: #ffb454;
+				--coral: #ff806b;
+				--blue: #86abff;
+				--mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+				--sans: 'Aptos', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+				--num: Georgia, 'Times New Roman', serif;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
+				font-family: var(--sans);
+				font-size: 14px;
+				line-height: 1.55;
+				-webkit-font-smoothing: antialiased;
+				background-image:
+					radial-gradient(circle at 91% -10%, rgba(200, 241, 105, 0.09), transparent 30rem),
+					radial-gradient(circle at 45% 110%, rgba(103, 229, 208, 0.05), transparent 28rem);
+				background-attachment: fixed;
+			}
+			button {
+				font: inherit;
+				color: inherit;
+			}
+			a {
+				color: inherit;
+				text-decoration: none;
+			}
+			.app {
+				display: grid;
+				grid-template-columns: 218px minmax(0, 1fr);
+				min-height: 100vh;
+			}
+			.rail {
+				position: sticky;
+				top: 0;
+				height: 100vh;
+				display: flex;
+				flex-direction: column;
+				padding: 24px 16px 18px;
+				background: rgba(12, 18, 28, 0.93);
+				border-right: 1px solid var(--line-soft);
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 0 8px;
+			}
+			.brand-mark {
+				width: 34px;
+				height: 34px;
+				display: grid;
+				place-items: center;
+				border-radius: 9px;
+				background: var(--lime);
+				box-shadow: 0 0 28px rgba(200, 241, 105, 0.16);
+			}
+			.brand-name {
+				font-weight: 750;
+				letter-spacing: -0.02em;
+				font-size: 16px;
+			}
+			.brand-name span {
+				display: block;
+				font-family: var(--mono);
+				font-size: 8.5px;
+				letter-spacing: 0.19em;
+				color: var(--faint);
+				font-weight: 500;
+				margin-top: -1px;
+			}
+			.rail-label {
+				margin: 34px 10px 10px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 9px;
+				letter-spacing: 0.15em;
+				text-transform: uppercase;
+			}
+			.rail-nav {
+				display: grid;
+				gap: 4px;
+			}
+			.rail-nav a {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				min-height: 40px;
+				padding: 0 11px;
+				border-radius: 9px;
+				color: #9ba8b9;
+				font-size: 13px;
+				font-weight: 550;
+				border: 1px solid transparent;
+			}
+			.rail-nav a:hover {
+				background: rgba(255, 255, 255, 0.035);
+				color: var(--text);
+			}
+			.rail-nav a.active {
+				background: rgba(200, 241, 105, 0.095);
+				color: var(--lime);
+				border-color: rgba(200, 241, 105, 0.18);
+			}
+			.rail-nav svg {
+				width: 16px;
+				height: 16px;
+				flex: none;
+			}
+			.rail-nav .soon {
+				margin-left: auto;
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: var(--coral);
+			}
+			.rail-spacer {
+				flex: 1;
+			}
+			.rail-card {
+				padding: 15px;
+				border-radius: 12px;
+				border: 1px solid var(--line);
+				background: var(--panel);
+				position: relative;
+				overflow: hidden;
+			}
+			.rail-card::after {
+				content: '';
+				position: absolute;
+				right: -32px;
+				top: -36px;
+				width: 105px;
+				height: 105px;
+				border-radius: 50%;
+				background: radial-gradient(circle, rgba(200, 241, 105, 0.12), transparent 68%);
+			}
+			.rail-card .cap {
+				font-family: var(--mono);
+				font-size: 8.5px;
+				letter-spacing: 0.16em;
+				color: var(--faint);
+			}
+			.rail-card .figure {
+				display: flex;
+				align-items: baseline;
+				gap: 5px;
+				margin-top: 8px;
+				font-family: var(--num);
+				font-size: 38px;
+				line-height: 1;
+				letter-spacing: -0.04em;
+				color: var(--lime);
+			}
+			.rail-card .figure span {
+				font-family: var(--mono);
+				font-size: 11px;
+				color: var(--muted);
+				letter-spacing: 0;
+			}
+			.rail-card p {
+				margin: 4px 0 12px;
+				color: var(--muted);
+				font-size: 11px;
+			}
+			.meter {
+				height: 4px;
+				border-radius: 99px;
+				background: #223044;
+				overflow: hidden;
+			}
+			.meter i {
+				display: block;
+				height: 100%;
+				border-radius: inherit;
+				background: var(--lime);
+			}
+			.rail-card .hint {
+				margin-top: 10px;
+				font-family: var(--mono);
+				font-size: 9px;
+				color: var(--faint);
+			}
+			.rail-user {
+				display: flex;
+				align-items: center;
+				gap: 9px;
+				padding: 16px 8px 0;
+				margin-top: 4px;
+			}
+			.avatar {
+				width: 30px;
+				height: 30px;
+				display: grid;
+				place-items: center;
+				border-radius: 50%;
+				background: #203149;
+				color: var(--cyan);
+				font-size: 11px;
+				font-weight: 700;
+				border: 1px solid #30435e;
+			}
+			.rail-user b {
+				display: block;
+				font-size: 11.5px;
+				font-weight: 600;
+				line-height: 1.25;
+			}
+			.rail-user small {
+				display: block;
+				font-family: var(--mono);
+				font-size: 8px;
+				color: var(--faint);
+				margin-top: 2px;
+			}
+			.workspace {
+				min-width: 0;
+				padding: 28px 32px 22px;
+				max-width: 1500px;
+				width: 100%;
+				margin: 0 auto;
+			}
+			.page-head {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 20px;
+			}
+			.overline {
+				margin: 0 0 6px;
+				font-family: var(--mono);
+				font-size: 9.5px;
+				letter-spacing: 0.15em;
+				color: var(--lime);
+				text-transform: uppercase;
+			}
+			.page-head h1 {
+				margin: 0;
+				font-size: 29px;
+				line-height: 1.15;
+				letter-spacing: -0.035em;
+				font-weight: 700;
+			}
+			.page-head .sub {
+				margin: 6px 0 0;
+				color: var(--muted);
+				font-size: 12px;
+			}
+			.head-actions {
+				display: flex;
+				align-items: center;
+				gap: 9px;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+			}
+			.seg {
+				display: flex;
+				padding: 3px;
+				background: #0d1520;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+			}
+			.seg button {
+				border: 0;
+				background: transparent;
+				color: var(--muted);
+				font-size: 11.5px;
+				padding: 7px 12px;
+				border-radius: 7px;
+				cursor: pointer;
+			}
+			.seg button.active {
+				background: #1a2635;
+				color: var(--text);
+			}
+			.btn-lime {
+				display: inline-flex;
+				align-items: center;
+				gap: 7px;
+				min-height: 38px;
+				padding: 0 15px;
+				border: 0;
+				border-radius: 9px;
+				background: var(--lime);
+				color: #172009;
+				font-size: 12.5px;
+				font-weight: 750;
+				cursor: pointer;
+			}
+			.btn-lime:hover {
+				background: #d7fb7f;
+			}
+			.stats {
+				display: grid;
+				grid-template-columns: 1.05fr 1.1fr 0.92fr 1.05fr;
+				gap: 14px;
+				margin-top: 24px;
+			}
+			.stat {
+				position: relative;
+				min-width: 0;
+				padding: 17px 18px 15px;
+				overflow: hidden;
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				background: var(--panel);
+			}
+			.stat.primary {
+				border-color: rgba(200, 241, 105, 0.28);
+				background: linear-gradient(145deg, rgba(200, 241, 105, 0.075), rgba(16, 24, 35, 0.9) 55%);
+			}
+			.stat.primary::before {
+				content: '';
+				position: absolute;
+				left: 0;
+				top: 18px;
+				width: 2px;
+				height: 26px;
+				background: var(--lime);
+				border-radius: 0 3px 3px 0;
+			}
+			.stat-label {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				color: var(--muted);
+				font-size: 11.5px;
+			}
+			.stat-label code {
+				font-family: var(--mono);
+				font-size: 8px;
+				letter-spacing: 0.08em;
+				color: var(--faint);
+			}
+			.stat-value {
+				margin-top: 11px;
+				font-family: var(--num);
+				font-size: 38px;
+				font-weight: 500;
+				line-height: 1;
+				letter-spacing: -0.045em;
+				color: var(--text);
+				white-space: nowrap;
+			}
+			.stat.primary .stat-value {
+				color: var(--lime);
+			}
+			.stat-value small {
+				margin-left: 4px;
+				font-family: var(--sans);
+				font-size: 11px;
+				font-weight: 500;
+				letter-spacing: 0;
+				color: var(--muted);
+			}
+			.stat-value .dash {
+				color: var(--faint);
+				font-weight: 400;
+				padding: 0 1px;
+			}
+			.stat-foot {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 10px;
+				margin-top: 10px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8.5px;
+				letter-spacing: 0.01em;
+				white-space: nowrap;
+				overflow: hidden;
+			}
+			.stat-foot span:first-child {
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.mini-track {
+				display: flex;
+				height: 4px;
+				border-radius: 99px;
+				overflow: hidden;
+				background: #1f2c3d;
+				margin-top: 12px;
+				gap: 2px;
+			}
+			.mini-track i {
+				display: block;
+				height: 100%;
+			}
+			.c-lime {
+				background: var(--lime);
+			}
+			.c-amber {
+				background: var(--amber);
+			}
+			.c-blue {
+				background: var(--blue);
+			}
+			.c-coral {
+				background: var(--coral);
+			}
+			.c-cyan {
+				background: var(--cyan);
+			}
+			.board {
+				display: grid;
+				grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+				gap: 14px;
+				margin-top: 14px;
+				align-items: stretch;
+			}
+			.panel {
+				min-width: 0;
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				background: var(--panel);
+				overflow: hidden;
+			}
+			.panel-head {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 17px 18px 14px;
+			}
+			.panel-title {
+				margin: 0;
+				font-size: 14px;
+				font-weight: 700;
+				letter-spacing: -0.015em;
+			}
+			.panel-sub {
+				margin: 4px 0 0;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8.5px;
+				letter-spacing: 0.02em;
+			}
+			.panel-meta {
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 9px;
+				white-space: nowrap;
+				padding-top: 2px;
+			}
+			.panel-link {
+				color: var(--lime);
+				font-size: 11px;
+				white-space: nowrap;
+				padding-top: 2px;
+			}
+			.course-list {
+				display: flex;
+				flex-direction: column;
+			}
+			.rows {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				padding: 0 8px 8px;
+				gap: 3px;
+				justify-content: space-around;
+			}
+			.list-foot {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 14px;
+				padding: 12px 18px;
+				border-top: 1px solid var(--line-soft);
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8px;
+				letter-spacing: 0.02em;
+			}
+			.list-foot span {
+				display: flex;
+				align-items: baseline;
+				gap: 6px;
+				white-space: nowrap;
+			}
+			.list-foot b {
+				color: var(--muted);
+				font-family: var(--sans);
+				font-size: 10px;
+				font-weight: 500;
+			}
+			.list-foot em {
+				color: var(--lime);
+				font-family: var(--num);
+				font-size: 14px;
+				font-style: normal;
+			}
+			.course-row {
+				position: relative;
+				display: grid;
+				grid-template-columns: 26px minmax(0, 1fr) 78px 62px 112px;
+				align-items: center;
+				gap: 10px;
+				min-height: 69px;
+				padding: 9px 10px;
+				border-radius: 10px;
+				border: 1px solid transparent;
+				cursor: pointer;
+			}
+			.course-row:hover {
+				background: rgba(255, 255, 255, 0.025);
+			}
+			.course-row.selected {
+				background: #162231;
+				border-color: #2b3d55;
+			}
+			.course-row.selected::before {
+				content: '';
+				position: absolute;
+				left: -1px;
+				top: 14px;
+				bottom: 14px;
+				width: 2px;
+				border-radius: 2px;
+				background: var(--lime);
+			}
+			.row-no {
+				font-family: var(--mono);
+				font-size: 9px;
+				color: var(--faint);
+			}
+			.course-row.selected .row-no {
+				color: var(--lime);
+			}
+			.row-title {
+				min-width: 0;
+			}
+			.row-title b {
+				display: block;
+				font-size: 12.5px;
+				font-weight: 650;
+				letter-spacing: -0.01em;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.row-title small {
+				display: block;
+				margin-top: 3px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8px;
+				letter-spacing: 0.01em;
+				white-space: nowrap;
+			}
+			.row-weights {
+				display: flex;
+				flex-direction: column;
+				gap: 5px;
+			}
+			.row-weights .mini-track {
+				margin: 0;
+				height: 3px;
+				background: #1c2939;
+				gap: 1px;
+			}
+			.row-weights small {
+				font-family: var(--mono);
+				font-size: 7.5px;
+				color: var(--faint);
+			}
+			.spark {
+				height: 25px;
+				width: 62px;
+				overflow: visible;
+			}
+			.row-range {
+				text-align: right;
+			}
+			.row-range b {
+				display: block;
+				font-family: var(--num);
+				font-size: 17px;
+				font-weight: 500;
+				letter-spacing: -0.02em;
+				white-space: nowrap;
+			}
+			.row-range small {
+				display: block;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 7.5px;
+				margin-top: 3px;
+				white-space: nowrap;
+			}
+			.course-row.selected .row-range b {
+				color: var(--lime);
+			}
+			.detail-head {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 17px 18px 0;
+			}
+			.detail-kicker {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8.5px;
+				letter-spacing: 0.06em;
+				margin-bottom: 5px;
+			}
+			.detail-kicker i {
+				width: 6px;
+				height: 6px;
+				border-radius: 50%;
+				background: var(--coral);
+			}
+			.detail-head h2 {
+				margin: 0;
+				font-size: 19px;
+				line-height: 1.25;
+				letter-spacing: -0.025em;
+				font-weight: 700;
+			}
+			.detail-head p {
+				margin: 4px 0 0;
+				color: var(--muted);
+				font-size: 10.5px;
+			}
+			.detail-edit {
+				flex: none;
+				border: 1px solid var(--line);
+				background: #131d2b;
+				color: var(--muted);
+				border-radius: 8px;
+				min-height: 30px;
+				padding: 0 10px;
+				font-size: 10.5px;
+				cursor: pointer;
+			}
+			.detail-edit:hover {
+				color: var(--text);
+				border-color: #38506e;
+			}
+			.range-band {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: end;
+				gap: 14px;
+				padding: 17px 18px 9px;
+			}
+			.range-band .cap {
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8px;
+				letter-spacing: 0.1em;
+			}
+			.range-band .big-range {
+				margin-top: 3px;
+				font-family: var(--num);
+				font-size: 38px;
+				font-weight: 500;
+				line-height: 1.05;
+				letter-spacing: -0.04em;
+				color: var(--text);
+				white-space: nowrap;
+			}
+			.range-band .big-range em {
+				color: var(--faint);
+				font-style: normal;
+				font-weight: 400;
+				padding: 0 2px;
+			}
+			.range-side {
+				display: flex;
+				gap: 18px;
+				align-items: flex-end;
+				padding-bottom: 3px;
+			}
+			.range-side div {
+				text-align: right;
+			}
+			.range-side span {
+				display: block;
+				font-family: var(--mono);
+				font-size: 8px;
+				color: var(--faint);
+			}
+			.range-side b {
+				display: block;
+				margin-top: 3px;
+				font-family: var(--num);
+				font-size: 19px;
+				font-weight: 500;
+				line-height: 1.15;
+			}
+			.range-side b.lime {
+				color: var(--lime);
+			}
+			.hist {
+				padding: 4px 18px 8px;
+			}
+			.hist-bars {
+				display: flex;
+				align-items: flex-end;
+				gap: 4px;
+				height: 76px;
+				padding: 0 1px;
+				border-bottom: 1px solid var(--line-soft);
+			}
+			.hist-bars i {
+				flex: 1;
+				min-width: 2px;
+				background: #263447;
+				border-radius: 2px 2px 0 0;
+				display: block;
+			}
+			.hist-bars i.hi {
+				background: var(--lime);
+				opacity: 0.88;
+			}
+			.hist-bars i.mid {
+				background: var(--lime);
+				opacity: 0.38;
+			}
+			.hist-axis {
+				display: flex;
+				justify-content: space-between;
+				margin-top: 6px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8px;
+			}
+			.hist-note {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				margin-top: 4px;
+				color: var(--faint);
+				font-size: 9px;
+			}
+			.hist-note b {
+				color: var(--lime);
+				font-weight: 500;
+			}
+			.component-table {
+				margin: 7px 18px 15px;
+				border-top: 1px solid var(--line-soft);
+			}
+			.comp {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 44px 72px 86px;
+				gap: 8px;
+				align-items: center;
+				min-height: 42px;
+				border-bottom: 1px solid var(--line-soft);
+				font-size: 11px;
+			}
+			.comp-name b {
+				display: block;
+				font-weight: 600;
+				font-size: 11.5px;
+				line-height: 1.3;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.comp-name small {
+				display: block;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 7.5px;
+				margin-top: 1px;
+			}
+			.comp-name small.due {
+				color: var(--coral);
+			}
+			.comp-w {
+				text-align: right;
+				color: var(--muted);
+				font-family: var(--mono);
+				font-size: 9px;
+			}
+			.tag {
+				justify-self: start;
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				padding: 3px 7px;
+				border-radius: 5px;
+				font-size: 9.5px;
+				font-weight: 600;
+				white-space: nowrap;
+			}
+			.tag::before {
+				content: '';
+				width: 4px;
+				height: 4px;
+				border-radius: 50%;
+				background: currentColor;
+			}
+			.tag.pub {
+				color: var(--lime);
+				background: rgba(200, 241, 105, 0.09);
+			}
+			.tag.pend {
+				color: var(--amber);
+				background: rgba(255, 180, 84, 0.1);
+			}
+			.tag.pend::before {
+				background: transparent;
+				box-shadow: inset 0 0 0 1.5px currentColor;
+			}
+			.tag.up {
+				color: var(--blue);
+				background: rgba(134, 171, 255, 0.09);
+			}
+			.tag.up::before {
+				background: transparent;
+				box-shadow: inset 0 0 0 1.5px currentColor;
+			}
+			.comp-score {
+				text-align: right;
+				font-family: var(--num);
+				font-size: 16px;
+				font-weight: 500;
+				white-space: nowrap;
+			}
+			.comp-score.est {
+				color: var(--cyan);
+				font-style: italic;
+			}
+			.comp-score small {
+				font-family: var(--mono);
+				font-size: 8px;
+				font-style: normal;
+				color: var(--faint);
+				margin-left: 3px;
+			}
+			.bottom-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+				gap: 14px;
+				margin-top: 14px;
+			}
+			.ddl-list {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 0;
+				padding: 0 8px 10px;
+			}
+			.ddl-item {
+				min-width: 0;
+				display: grid;
+				grid-template-columns: 42px minmax(0, 1fr);
+				gap: 10px;
+				padding: 10px 11px;
+				border-radius: 9px;
+			}
+			.ddl-item:hover {
+				background: rgba(255, 255, 255, 0.025);
+			}
+			.ddl-item + .ddl-item {
+				border-left: 1px solid var(--line-soft);
+				border-radius: 0;
+			}
+			.ddl-date {
+				width: 42px;
+				height: 46px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: #0e1621;
+				line-height: 1;
+			}
+			.ddl-date span {
+				font-family: var(--mono);
+				font-size: 7.5px;
+				color: var(--faint);
+				letter-spacing: 0.08em;
+			}
+			.ddl-date b {
+				margin-top: 4px;
+				font-family: var(--num);
+				font-size: 21px;
+				font-weight: 500;
+			}
+			.ddl-item.urgent .ddl-date {
+				border-color: rgba(255, 128, 107, 0.45);
+				background: rgba(255, 128, 107, 0.1);
+			}
+			.ddl-item.urgent .ddl-date span,
+			.ddl-item.urgent .ddl-date b {
+				color: var(--coral);
+			}
+			.ddl-copy {
+				min-width: 0;
+			}
+			.ddl-copy .course {
+				display: flex;
+				align-items: center;
+				gap: 5px;
+				font-family: var(--mono);
+				font-size: 8px;
+				color: var(--faint);
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.ddl-copy .course i {
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: var(--coral);
+				flex: none;
+			}
+			.ddl-copy b {
+				display: block;
+				margin-top: 3px;
+				font-size: 11px;
+				font-weight: 600;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.ddl-copy small {
+				display: block;
+				margin-top: 3px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8px;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.ddl-copy small.urgent-text {
+				color: var(--coral);
+			}
+			.ddl-foot {
+				display: flex;
+				justify-content: space-between;
+				gap: 14px;
+				margin: 3px 18px 0;
+				padding: 11px 0 13px;
+				border-top: 1px solid var(--line-soft);
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8px;
+				letter-spacing: 0.02em;
+			}
+			.ddl-foot b {
+				color: var(--muted);
+				font-weight: 500;
+			}
+			.model {
+				padding-bottom: 15px;
+			}
+			.model-body {
+				padding: 0 18px;
+			}
+			.model-row {
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				font-family: var(--mono);
+				font-size: 8.5px;
+				color: var(--faint);
+			}
+			.model-row b {
+				color: var(--text);
+				font-weight: 500;
+			}
+			.model-track {
+				position: relative;
+				height: 6px;
+				margin: 15px 18px 10px;
+				border-radius: 99px;
+				background: #1f2d3f;
+			}
+			.model-track .outer {
+				position: absolute;
+				left: 22%;
+				top: 0;
+				bottom: 0;
+				width: 56%;
+				border-radius: 99px;
+				background: rgba(200, 241, 105, 0.2);
+			}
+			.model-track .inner {
+				position: absolute;
+				left: 39%;
+				top: 0;
+				bottom: 0;
+				width: 22%;
+				border-radius: 99px;
+				background: var(--lime);
+			}
+			.model-desc {
+				margin: 10px 0 0;
+				color: var(--muted);
+				font-size: 10.5px;
+				line-height: 1.75;
+			}
+			.model-desc b {
+				color: var(--text);
+				font-weight: 600;
+			}
+			.model-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				margin-top: 8px;
+				color: var(--lime);
+				font-size: 10.5px;
+				font-weight: 600;
+			}
+			.foot {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				margin-top: 18px;
+				color: var(--faint);
+				font-family: var(--mono);
+				font-size: 8.5px;
+				flex-wrap: wrap;
+			}
+
+			@media (max-width: 1240px) {
+				.workspace {
+					padding: 24px 22px 20px;
+				}
+				.course-row {
+					grid-template-columns: 24px minmax(0, 1fr) 62px 112px;
+				}
+				.row-weights {
+					display: none;
+				}
+				.stats {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+			@media (max-width: 1020px) {
+				.app {
+					grid-template-columns: 1fr;
+				}
+				.rail {
+					position: static;
+					height: auto;
+					flex-direction: row;
+					align-items: center;
+					gap: 12px;
+					padding: 13px 20px;
+					border-right: 0;
+					border-bottom: 1px solid var(--line-soft);
+				}
+				.rail-label,
+				.rail-nav,
+				.rail-card,
+				.rail-spacer {
+					display: none;
+				}
+				.brand {
+					padding: 0;
+				}
+				.rail-user {
+					margin-left: auto;
+					padding: 0;
+				}
+				.board {
+					grid-template-columns: 1fr;
+				}
+				.bottom-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+			@media (max-width: 720px) {
+				.workspace {
+					padding: 20px 14px 18px;
+				}
+				.page-head {
+					align-items: flex-start;
+					gap: 12px;
+				}
+				.page-head h1 {
+					font-size: 25px;
+				}
+				.head-actions {
+					gap: 6px;
+				}
+				.seg {
+					display: none;
+				}
+				.stats {
+					gap: 10px;
+					margin-top: 18px;
+				}
+				.stat {
+					padding: 14px;
+				}
+				.stat-value {
+					font-size: 32px;
+				}
+				.stat-label code {
+					display: none;
+				}
+				.course-row {
+					grid-template-columns: 22px minmax(0, 1fr) 108px;
+					gap: 8px;
+					min-height: 62px;
+					padding: 8px 8px;
+				}
+				.spark {
+					display: none;
+				}
+				.row-title b {
+					font-size: 12px;
+				}
+				.row-range b {
+					font-size: 16px;
+				}
+				.detail-head {
+					padding: 15px 14px 0;
+				}
+				.range-band {
+					padding: 15px 14px 8px;
+					grid-template-columns: 1fr;
+					gap: 9px;
+				}
+				.range-side {
+					justify-content: flex-start;
+					padding-bottom: 0;
+				}
+				.range-side div {
+					text-align: left;
+				}
+				.hist {
+					padding: 4px 14px 8px;
+				}
+				.component-table {
+					margin: 7px 14px 13px;
+				}
+				.ddl-list {
+					grid-template-columns: 1fr;
+					padding-bottom: 8px;
+				}
+				.ddl-item + .ddl-item {
+					border-left: 0;
+					border-top: 1px solid var(--line-soft);
+					border-radius: 0;
+				}
+				.ddl-item {
+					padding: 10px 9px;
+				}
+				.panel-head {
+					padding: 15px 14px 12px;
+				}
+			}
+			@media (max-width: 400px) {
+				.rail {
+					padding: 11px 13px;
+				}
+				.rail-user span {
+					display: none;
+				}
+				.workspace {
+					padding-left: 10px;
+					padding-right: 10px;
+				}
+				.page-head h1 {
+					font-size: 23px;
+				}
+				.page-head .sub {
+					font-size: 11px;
+				}
+				.btn-lime {
+					padding: 0 11px;
+					font-size: 11.5px;
+				}
+				.stats {
+					grid-template-columns: 1fr;
+				}
+				.stat {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) auto;
+					align-items: center;
+					column-gap: 10px;
+				}
+				.stat .mini-track,
+				.stat-foot {
+					grid-column: 1 / -1;
+				}
+				.stat-value {
+					margin-top: 0;
+					font-size: 32px;
+					text-align: right;
+				}
+				.stat-label {
+					align-self: end;
+				}
+				.stat-foot {
+					margin-top: 8px;
+				}
+				.comp {
+					grid-template-columns: minmax(0, 1fr) 42px 66px 72px;
+					gap: 5px;
+				}
+				.comp-score {
+					font-size: 15px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="app">
+			<aside class="rail">
+				<a class="brand" href="#" aria-label="CoursePulse 首页">
+					<span class="brand-mark" aria-hidden="true">
+						<svg width="21" height="21" viewBox="0 0 22 22" fill="none">
+							<path
+								d="M2.5 11.5h4l2-5 3.2 9 2.2-5.5h5.6"
+								stroke="#172009"
+								stroke-width="1.9"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+					</span>
+					<span class="brand-name">CoursePulse<span>COURSE INTELLIGENCE</span></span>
+				</a>
+
+				<div class="rail-label">Workspace / 学期</div>
+				<nav class="rail-nav" aria-label="主导航">
+					<a class="active" href="#">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<rect
+								x="2"
+								y="2"
+								width="5"
+								height="5"
+								rx="1"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+							<rect
+								x="9"
+								y="2"
+								width="5"
+								height="5"
+								rx="1"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+							<rect
+								x="2"
+								y="9"
+								width="5"
+								height="5"
+								rx="1"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+							<rect
+								x="9"
+								y="9"
+								width="5"
+								height="5"
+								rx="1"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+						</svg>
+						总览
+					</a>
+					<a href="#">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path
+								d="M2.5 4.2 8 2l5.5 2.2v7.6L8 14l-5.5-2.2V4.2Z"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+							<path d="M2.5 4.2 8 6.4l5.5-2.2M8 6.4V14" stroke="currentColor" stroke-width="1.2" />
+						</svg>
+						课程与分项
+					</a>
+					<a href="#">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<rect
+								x="2"
+								y="3"
+								width="12"
+								height="11"
+								rx="2"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+							<path
+								d="M5 1.8v2.6M11 1.8v2.6M2 6.5h12"
+								stroke="currentColor"
+								stroke-width="1.2"
+								stroke-linecap="round"
+							/>
+						</svg>
+						考核日程 <span class="soon"></span>
+					</a>
+					<a href="#">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path
+								d="M2 13V8.5M6 13V3.5M10 13V6.2M14 13V2"
+								stroke="currentColor"
+								stroke-width="1.4"
+								stroke-linecap="round"
+							/>
+						</svg>
+						成绩分析
+					</a>
+				</nav>
+
+				<div class="rail-label">Archive / 归档</div>
+				<nav class="rail-nav" aria-label="归档导航">
+					<a href="#">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path
+								d="M2.5 5.2h11v7.6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V5.2Z"
+								stroke="currentColor"
+								stroke-width="1.2"
+							/>
+							<path
+								d="M1.8 3h12.4v2.2H1.8V3ZM6 8.4h4"
+								stroke="currentColor"
+								stroke-width="1.2"
+								stroke-linecap="round"
+							/>
+						</svg>
+						往期学期
+					</a>
+					<a href="#">
+						<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.2" />
+							<path
+								d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"
+								stroke="currentColor"
+								stroke-width="1.2"
+								stroke-linecap="round"
+							/>
+						</svg>
+						设置
+					</a>
+				</nav>
+
+				<div class="rail-spacer"></div>
+				<div class="rail-card">
+					<div class="cap">FINAL STRETCH / 期末冲刺</div>
+					<div class="figure">5<span>/ 7 项待完成</span></div>
+					<p>接下来的 14 天，还有硬仗要打。</p>
+					<div class="meter"><i style="width: 29%"></i></div>
+					<div class="hint">NEXT DEADLINE IN 2 DAYS</div>
+				</div>
+				<div class="rail-user">
+					<span class="avatar">林</span>
+					<div><b>林同学</b><small>2024 级 · 计算机科学</small></div>
+				</div>
+			</aside>
+
+			<main class="workspace">
+				<header class="page-head">
+					<div>
+						<p class="overline">Overview / 2026 Fall · Week 17</p>
+						<h1>学期总览</h1>
+						<p class="sub">2026 秋季学期 · 4 门课程 · 13 学分 · 数据更新于刚刚</p>
+					</div>
+					<div class="head-actions">
+						<div class="seg" role="group" aria-label="视图切换">
+							<button class="active">总览</button>
+							<button>成绩明细</button>
+						</div>
+						<button class="btn-lime">
+							<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+								<path
+									d="M7 2v10M2 7h10"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+								/>
+							</svg>
+							添加课程
+						</button>
+					</div>
+				</header>
+
+				<section class="stats" aria-label="学期关键指标">
+					<article class="stat primary">
+						<div class="stat-label">学期加权预测 <code>MEDIAN / 20K RUNS</code></div>
+						<div class="stat-value">86.2<small>分</small></div>
+						<div class="stat-foot">
+							<span>已公布 38% 权重</span><span class="c-lime">LIVE</span>
+						</div>
+					</article>
+					<article class="stat">
+						<div class="stat-label">70% 预测区间 <code>P15 — P85</code></div>
+						<div class="stat-value">84.9<span class="dash">—</span>87.4</div>
+						<div class="stat-foot"><span>98% 区间 83.3 — 88.9</span></div>
+					</article>
+					<article class="stat">
+						<div class="stat-label">已公布权重 <code>PUBLISHED</code></div>
+						<div class="stat-value">38<small>%</small></div>
+						<div class="mini-track" aria-hidden="true">
+							<i class="c-lime" style="width: 38%"></i><i class="c-amber" style="width: 14%"></i
+							><i class="c-blue" style="width: 48%"></i>
+						</div>
+						<div class="stat-foot"><span>490 / 1,300 学分权重</span></div>
+					</article>
+					<article class="stat">
+						<div class="stat-label">最近 DDL <code>NEXT UP</code></div>
+						<div class="stat-value" style="color: var(--coral)">2<small>天后</small></div>
+						<div class="stat-foot"><span>12.30 23:59 · 概率论课程论文</span></div>
+					</article>
+				</section>
+
+				<div class="board">
+					<section class="panel course-list" aria-labelledby="course-list-title">
+						<div class="panel-head">
+							<div>
+								<h2 class="panel-title" id="course-list-title">课程雷达</h2>
+								<p class="panel-sub">4 COURSES / SORTED BY PREDICTED MEDIAN</p>
+							</div>
+							<span class="panel-meta">13 CREDITS</span>
+						</div>
+						<div class="rows">
+							<div class="course-row selected" aria-current="true">
+								<span class="row-no">01</span>
+								<div class="row-title">
+									<b>概率论与数理统计</b><small>MATH2031 · 4.0 CR · 45% 已公布</small>
+								</div>
+								<div class="row-weights" aria-hidden="true">
+									<div class="mini-track">
+										<i class="c-lime" style="width: 45%"></i
+										><i class="c-blue" style="width: 55%"></i>
+									</div>
+									<small>45 PUB / 55 OPEN</small>
+								</div>
+								<svg class="spark" viewBox="0 0 62 25" fill="none" aria-hidden="true">
+									<path
+										d="M1 20C9 19 12 16 18 15s8 2 14-3 9-8 15-7 8 3 14-3"
+										stroke="#c8f169"
+										stroke-width="1.4"
+										stroke-linecap="round"
+									/>
+									<circle cx="61" cy="2" r="2.1" fill="#c8f169" />
+								</svg>
+								<div class="row-range"><b>84.0–88.5</b><small>P50 86.2 · ±70%</small></div>
+							</div>
+							<div class="course-row">
+								<span class="row-no">02</span>
+								<div class="row-title">
+									<b>大学英语（四）</b><small>ENG1042 · 2.0 CR · 35% 已公布</small>
+								</div>
+								<div class="row-weights" aria-hidden="true">
+									<div class="mini-track">
+										<i class="c-lime" style="width: 35%"></i
+										><i class="c-blue" style="width: 65%"></i>
+									</div>
+									<small>35 PUB / 65 OPEN</small>
+								</div>
+								<svg class="spark" viewBox="0 0 62 25" fill="none" aria-hidden="true">
+									<path
+										d="M1 21C9 18 13 18 19 14s9-5 14-6 9 1 15-4 8-2 13-2"
+										stroke="#67e5d0"
+										stroke-width="1.4"
+										stroke-linecap="round"
+									/>
+									<circle cx="61" cy="2" r="2.1" fill="#67e5d0" />
+								</svg>
+								<div class="row-range"><b>87.3–91.2</b><small>P50 89.3 · ±70%</small></div>
+							</div>
+							<div class="course-row">
+								<span class="row-no">03</span>
+								<div class="row-title">
+									<b>中国近现代史纲要</b><small>HIST1008 · 3.0 CR · 20% 已公布</small>
+								</div>
+								<div class="row-weights" aria-hidden="true">
+									<div class="mini-track">
+										<i class="c-lime" style="width: 20%"></i
+										><i class="c-amber" style="width: 20%"></i
+										><i class="c-blue" style="width: 60%"></i>
+									</div>
+									<small>20 PUB / 20 PEND / 60 OPEN</small>
+								</div>
+								<svg class="spark" viewBox="0 0 62 25" fill="none" aria-hidden="true">
+									<path
+										d="M1 18C8 18 12 13 18 14s8-6 14-5 9 3 15-3 8-1 14-2"
+										stroke="#86abff"
+										stroke-width="1.4"
+										stroke-linecap="round"
+									/>
+									<circle cx="61" cy="4" r="2.1" fill="#86abff" />
+								</svg>
+								<div class="row-range"><b>86.6–91.1</b><small>P50 88.9 · ±70%</small></div>
+							</div>
+							<div class="course-row">
+								<span class="row-no">04</span>
+								<div class="row-title">
+									<b>数据结构与算法</b><small>CS2015 · 4.0 CR · 45% 已公布</small>
+								</div>
+								<div class="row-weights" aria-hidden="true">
+									<div class="mini-track">
+										<i class="c-lime" style="width: 45%"></i
+										><i class="c-amber" style="width: 30%"></i
+										><i class="c-blue" style="width: 25%"></i>
+									</div>
+									<small>45 PUB / 30 PEND / 25 OPEN</small>
+								</div>
+								<svg class="spark" viewBox="0 0 62 25" fill="none" aria-hidden="true">
+									<path
+										d="M1 22C8 21 12 16 19 17s9-3 14-6 9 2 14-3 9-4 14-5"
+										stroke="#ffb454"
+										stroke-width="1.4"
+										stroke-linecap="round"
+									/>
+									<circle cx="61" cy="3" r="2.1" fill="#ffb454" />
+								</svg>
+								<div class="row-range"><b>79.7–85.3</b><small>P50 82.7 · ±70%</small></div>
+							</div>
+						</div>
+						<div class="list-foot">
+							<span
+								>BEST PREDICTION <b>大学英语（四） <em>89.3</em></b></span
+							>
+							<span>待定分项 <b>7 项</b></span>
+						</div>
+					</section>
+
+					<section class="panel" aria-labelledby="detail-title">
+						<div class="detail-head">
+							<div>
+								<div class="detail-kicker"><i></i>SELECTED COURSE / 课程详情</div>
+								<h2 id="detail-title">概率论与数理统计</h2>
+								<p>MATH2031 · 4.0 学分 · 必修 · 王老师</p>
+							</div>
+							<button class="detail-edit">编辑课程</button>
+						</div>
+
+						<div class="range-band">
+							<div>
+								<div class="cap">70% 预测区间 / PREDICTED RANGE</div>
+								<div class="big-range">84.0<em>—</em>88.5</div>
+							</div>
+							<div class="range-side">
+								<div><span>中位 P50</span><b class="lime">86.2</b></div>
+								<div><span>冲顶 P99</span><b>91.1</b></div>
+							</div>
+						</div>
+
+						<div class="hist" aria-label="概率论与数理统计成绩预测分布">
+							<div class="hist-bars" aria-hidden="true">
+								<i style="height: 5%"></i><i style="height: 7%"></i><i style="height: 10%"></i
+								><i style="height: 14%"></i><i style="height: 19%"></i><i style="height: 27%"></i
+								><i style="height: 36%"></i><i style="height: 48%"></i>
+								<i class="mid" style="height: 61%"></i><i class="hi" style="height: 77%"></i
+								><i class="hi" style="height: 89%"></i><i class="hi" style="height: 96%"></i
+								><i class="hi" style="height: 100%"></i><i class="hi" style="height: 91%"></i
+								><i class="hi" style="height: 79%"></i><i class="hi" style="height: 65%"></i>
+								<i class="mid" style="height: 51%"></i><i style="height: 38%"></i
+								><i style="height: 27%"></i><i style="height: 19%"></i><i style="height: 12%"></i
+								><i style="height: 8%"></i><i style="height: 5%"></i><i style="height: 3%"></i>
+							</div>
+							<div class="hist-axis">
+								<span>80</span><span>83</span><span>86</span><span>89</span><span>92</span>
+							</div>
+							<div class="hist-note">
+								<span><b>20,000</b> 次 Monte Carlo 采样</span><span>亮色 = 70% 预测区间</span>
+							</div>
+						</div>
+
+						<div class="component-table" aria-label="课程考核分项">
+							<div class="comp">
+								<div class="comp-name"><b>平时作业</b><small>已评分</small></div>
+								<span class="comp-w">20%</span><span class="tag pub">已公布</span>
+								<span class="comp-score">92.0</span>
+							</div>
+							<div class="comp">
+								<div class="comp-name"><b>期中测验</b><small>已评分</small></div>
+								<span class="comp-w">25%</span><span class="tag pub">已公布</span>
+								<span class="comp-score">84.5</span>
+							</div>
+							<div class="comp">
+								<div class="comp-name">
+									<b>课程论文</b><small class="due">12.30 23:59 截止 · 15%</small>
+								</div>
+								<span class="comp-w">15%</span><span class="tag up">未完成</span>
+								<span class="comp-score est">≈86<small>78–91</small></span>
+							</div>
+							<div class="comp">
+								<div class="comp-name">
+									<b>期末考试</b><small class="due">01.08 09:00 开考 · 40%</small>
+								</div>
+								<span class="comp-w">40%</span><span class="tag up">未完成</span>
+								<span class="comp-score est">≈85<small>80–90</small></span>
+							</div>
+						</div>
+					</section>
+				</div>
+
+				<div class="bottom-grid">
+					<section class="panel" aria-labelledby="ddl-title">
+						<div class="panel-head">
+							<div>
+								<h2 class="panel-title" id="ddl-title">接下来 14 天</h2>
+								<p class="panel-sub">UPCOMING DEADLINES &amp; EXAMS</p>
+							</div>
+							<a class="panel-link" href="#">全部 7 项 →</a>
+						</div>
+						<div class="ddl-list">
+							<div class="ddl-item urgent">
+								<div class="ddl-date"><span>DEC</span><b>30</b></div>
+								<div class="ddl-copy">
+									<div class="course"><i></i>概率论与数理统计</div>
+									<b>课程论文：贝叶斯决策应用</b>
+									<small class="urgent-text">2 天后 · 23:59 · 占总评 15%</small>
+								</div>
+							</div>
+							<div class="ddl-item">
+								<div class="ddl-date"><span>JAN</span><b>04</b></div>
+								<div class="ddl-copy">
+									<div class="course"><i style="background: var(--cyan)"></i>大学英语（四）</div>
+									<b>期末写作</b>
+									<small>7 天后 · 17:00 · 占总评 25%</small>
+								</div>
+							</div>
+							<div class="ddl-item">
+								<div class="ddl-date"><span>JAN</span><b>06</b></div>
+								<div class="ddl-copy">
+									<div class="course"><i style="background: var(--amber)"></i>数据结构与算法</div>
+									<b>课程设计：校园导航系统</b>
+									<small>9 天后 · 23:59 · 占总评 25%</small>
+								</div>
+							</div>
+						</div>
+						<div class="ddl-foot">
+							<span>NEXT UP / 01.08 <b>概率论期末考试 · 史纲期末论文</b></span>
+							<span>还有 4 项待办</span>
+						</div>
+					</section>
+
+					<section class="panel model" aria-labelledby="model-title">
+						<div class="panel-head">
+							<div>
+								<h2 class="panel-title" id="model-title">估算沙盘</h2>
+								<p class="panel-sub">THREE-POINT / PIECEWISE NORMAL</p>
+							</div>
+							<a class="panel-link" href="#">方法 ↗</a>
+						</div>
+						<div class="model-body">
+							<div class="model-row">
+								<span>P15 保底</span><span>P50 预期</span><span>P85 冲高</span>
+							</div>
+							<div class="model-row" style="margin-top: 5px"><b>78.0</b><b>86.0</b><b>91.0</b></div>
+							<div class="model-track" aria-hidden="true">
+								<span class="outer"></span><span class="inner"></span>
+							</div>
+							<p class="model-desc">
+								每个待定分项只需要三个数。<b>分段正态插值 + 20,000 次模拟</b
+								>，自动合成课程区间；不公布的分数，也有一个诚实的范围。
+							</p>
+							<a class="model-link" href="#">阅读估算说明 <span aria-hidden="true">→</span></a>
+						</div>
+					</section>
+				</div>
+
+				<footer class="foot">
+					<span>COURSEPULSE / 让每一分都有迹可循</span>
+					<span>DATA STAYS ON THIS DEVICE · ESTIMATES ARE NOT GUARANTEES</span>
+				</footer>
+			</main>
+		</div>
+	</body>
+</html>
